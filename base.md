@@ -1,7 +1,7 @@
 ##### **Tables et colonnes**
 
 
-###### **users :**
+###### **users (utilisateur) :**
 
 \- id : entier, clé primaire.
 
@@ -14,7 +14,7 @@
 \- is\_blocked : booléen (0 ou 1), défaut 0.
 
 
-###### **products :**
+###### **products (produits) :**
 
 \- id : entier, clé primaire.
 
@@ -27,7 +27,7 @@
 \- is\_available : booléen (0 ou 1), défaut 1.  
 
 
-###### **menus :**
+###### **menus (menus) :**
 
 \- id : entier, clé primaire.
 
@@ -45,7 +45,7 @@
 \- quantity : entier, défaut 1.
 
 
-###### **orders :**
+###### **orders (commandes) :**
 
 \- id : entier, clé primaire.
 
@@ -69,7 +69,7 @@
 \- quantity : entier, défaut 1.
 
 
-###### **closing\_days :**
+###### **closing\_days (jour de fermeture) :**
 
 \- id : entier, clé primaire.
 
