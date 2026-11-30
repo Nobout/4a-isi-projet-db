@@ -1,10 +1,6 @@
-##### **Tables et colonnes simplifiées**
-
-
+##### **Tables et colonnes**
 
 ###### **users :**
-
-
 
 \- id : entier, clé primaire.
 
@@ -16,11 +12,7 @@
 
 \- is\_blocked : booléen (0 ou 1), défaut 0.
 
-
-
 ###### **products :**
-
-
 
 \- id : entier, clé primaire.
 
@@ -36,8 +28,6 @@
 
 ###### **menus :**
 
-
-
 \- id : entier, clé primaire.
 
 \- name : texte, non nul.price : réel, non nul.
@@ -45,8 +35,6 @@
 \- available\_from : date, optionnelle (début de validité).   
 
 \- available\_to : date, optionnelle (fin de validité ; nulles toutes les deux = menu permanent).   
-
-
 
 ###### **menu\_products (association N:N entre menus et produits) :**
 
@@ -56,11 +44,7 @@
 
 \- quantity : entier, défaut 1.
 
-
-
 ###### **orders :**
-
-
 
 \- id : entier, clé primaire.
 
@@ -70,11 +54,7 @@
 
 \- status : texte, défaut 'pending' (ex. : 'pending', 'completed', 'no\_show' pour justifier un blocage).
 
-
-
 ###### **order\_items (contenu de la commande) :**
-
-
 
 \- id : entier, clé primaire.
 
@@ -86,13 +66,8 @@
 
 \- quantity : entier, défaut 1.
 
-
-
 ###### **closing\_days :**
-
-
 
 \- id : entier, clé primaire.
 
 \- date : date, unique, non nulle.
-
