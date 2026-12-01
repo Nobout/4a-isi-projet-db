@@ -57,7 +57,7 @@
 
 \- pickup\_date : date, non nulle (jour de récupération).
 
-\- status : texte, défaut 'pending' (ex. : 'pending', 'completed', 'no\_show' pour justifier un blocage).
+\- status : texte, défaut 'pending' (exemple : 'pending', 'completed', 'no\_show' pour justifier un blocage).
 
 ---
 
