@@ -39,7 +39,7 @@
 
 \- available\_to : date, optionnelle (fin de validité ; nulles toutes les deux = menu permanent).   
 
-*---
+---
 
 ###### **menu\_products (association N:N entre menus et produits) :**
 
