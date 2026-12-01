@@ -1,144 +1,98 @@
 ##### **1. Activer les clés étrangères**
 
-
-
-PRAGMA foreign\_keys = ON;
-
-
+```sql
+PRAGMA foreign_keys = ON;
+```
 
 ##### **2. Créer les tables de base (sans dépendances)**
 
-
-
 ###### **Table users :**
 
-
-
+```sql
 CREATE TABLE IF NOT EXISTS users (
-
-&#x20;   id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-&#x20;   username TEXT NOT NULL UNIQUE,
-
-&#x20;   password TEXT NOT NULL,
-
-&#x20;   is\_admin INTEGER NOT NULL DEFAULT 0 CHECK (is\_admin IN (0, 1)),
-
-&#x20;   is\_blocked INTEGER NOT NULL DEFAULT 0 CHECK (is\_blocked IN (0, 1))
-
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
+    is_blocked INTEGER NOT NULL DEFAULT 0 CHECK (is_blocked IN (0, 1))
 );
-
-
+```
 
 ###### **Table products :**
 
-
-
+```sql
 CREATE TABLE IF NOT EXISTS products (
-
-&#x20;   id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-&#x20;   name TEXT NOT NULL,
-
-&#x20;   price REAL NOT NULL CHECK (price >= 0),
-
-&#x20;   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
-
-&#x20;   is\_available INTEGER NOT NULL DEFAULT 1 CHECK (is\_available IN (0, 1))
-
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    price REAL NOT NULL CHECK (price >= 0),
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    is_available INTEGER NOT NULL DEFAULT 1 CHECK (is_available IN (0, 1))
 );
-
-
+```
 
 ###### **Table menus :**
 
-
-
+```sql
 CREATE TABLE IF NOT EXISTS menus (
-
-&#x20;   id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-&#x20;   name TEXT NOT NULL,
-
-&#x20;   price REAL NOT NULL CHECK (price >= 0),
-
-&#x20;   available\_from TEXT,
-
-&#x20;   available\_to TEXT
-
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    price REAL NOT NULL CHECK (price >= 0),
+    available_from TEXT,
+    available_to TEXT
 );
+```
 
+###### **Table closing_days :**
 
-
-###### **Table closing\_days :**
-
-
-
-CREATE TABLE IF NOT EXISTS closing\_days (
-
-&#x20;   id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-&#x20;   date TEXT NOT NULL UNIQUE
-
+```sql
+CREATE TABLE IF NOT EXISTS closing_days (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL UNIQUE
 );
-
-
+```
 
 ##### **3. Créer les tables avec clés étrangères**
 
+###### **Table menu_products :**
 
-
-###### **Table menu\_products :**
-
-
-
-CREATE TABLE IF NOT EXISTS menu\_products (
-
-&#x20;   menu\_id INTEGER NOT NULL,
-
-&#x20;   product\_id INTEGER NOT NULL,
-
-&#x20;   quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
-
-&#x20;   PRIMARY KEY (menu\_id, product\_id),
-
-&#x20;   FOREIGN KEY (menu\_id) REFERENCES menus(id) ON DELETE CASCADE,
-
-&#x20;   FOREIGN KEY (product\_id) REFERENCES products(id) ON DELETE CASCADE
-
+```sql
+CREATE TABLE IF NOT EXISTS menu_products (
+    menu_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    PRIMARY KEY (menu_id, product_id),
+    FOREIGN KEY (menu_id) REFERENCES menus(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
+```
 
+###### **Table orders :**
 
-
-###### **Table order\_items :**
-
-
-
-CREATE TABLE IF NOT EXISTS order\_items (
-
-&#x20;   id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-&#x20;   order\_id INTEGER NOT NULL,
-
-&#x20;   product\_id INTEGER,
-
-&#x20;   menu\_id INTEGER,
-
-&#x20;   quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
-
-&#x20;   FOREIGN KEY (order\_id) REFERENCES orders(id) ON DELETE CASCADE,
-
-&#x20;   FOREIGN KEY (product\_id) REFERENCES products(id) ON DELETE RESTRICT,
-
-&#x20;   FOREIGN KEY (menu\_id) REFERENCES menus(id) ON DELETE RESTRICT,
-
-&#x20;   CHECK (
-
-&#x20;       (product\_id IS NOT NULL AND menu\_id IS NULL) OR
-
-&#x20;       (product\_id IS NULL AND menu\_id IS NOT NULL)
-
-&#x20;   )
-
+```sql
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    pickup_date TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'completed', 'no_show')),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+```
 
+###### **Table order_items :**
+
+```sql
+CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    product_id INTEGER,
+    menu_id INTEGER,
+    quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT,
+    FOREIGN KEY (menu_id) REFERENCES menus(id) ON DELETE RESTRICT,
+    CHECK (
+        (product_id IS NOT NULL AND menu_id IS NULL) OR
+        (product_id IS NULL AND menu_id IS NOT NULL)
+    )
+);
+```
