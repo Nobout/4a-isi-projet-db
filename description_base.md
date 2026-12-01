@@ -13,6 +13,7 @@
 
 \- is\_blocked : booléen (0 ou 1), défaut 0.
 
+---
 
 ###### **products (produits) :**
 
@@ -26,6 +27,7 @@
 
 \- is\_available : booléen (0 ou 1), défaut 1.  
 
+---
 
 ###### **menus (menus) :**
 
@@ -37,6 +39,7 @@
 
 \- available\_to : date, optionnelle (fin de validité ; nulles toutes les deux = menu permanent).   
 
+*---
 
 ###### **menu\_products (association N:N entre menus et produits) :**
 
@@ -44,6 +47,7 @@
 
 \- quantity : entier, défaut 1.
 
+---
 
 ###### **orders (commandes) :**
 
@@ -55,6 +59,7 @@
 
 \- status : texte, défaut 'pending' (ex. : 'pending', 'completed', 'no\_show' pour justifier un blocage).
 
+---
 
 ###### **order\_items (contenu de la commande) :**
 
@@ -68,6 +73,7 @@
 
 \- quantity : entier, défaut 1.
 
+---
 
 ###### **closing\_days (jour de fermeture) :**
 
