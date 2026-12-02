@@ -2,176 +2,247 @@
 
 ###### **Créer un compte standard :**
 
-```sql
-INSERT INTO users (username, password) VALUES (?, ?);
+```python
+user = User(username=username, password=hashed_password)
+session.add(user)
+session.commit()
 ```
 
 ###### **Créer un compte administrateur (CLI uniquement) :**
 
-```sql
-INSERT INTO users (username, password, is_admin) VALUES (?, ?, 1);
+```python
+admin = User(username=username, password=hashed_password, is_admin=True)
+session.add(admin)
+session.commit()
 ```
 
 ###### **Récupérer un utilisateur à la connexion :**
 
-```sql
-SELECT id, username, password, is_admin, is_blocked FROM users WHERE username = ?;
+```python
+user = session.exec(select(User).where(User.username == username)).first()
 ```
 
 ###### **Changer son mot de passe :**
 
-```sql
-UPDATE users SET password = ? WHERE id = ?;
+```python
+user = session.get(User, user_id)
+user.password = new_hashed_password
+session.add(user)
+session.commit()
 ```
 
 ###### **Bloquer ou débloquer un utilisateur (admin) :**
 
-```sql
-UPDATE users SET is_blocked = ? WHERE id = ?;
+```python
+user = session.get(User, user_id)
+user.is_blocked = is_blocked
+session.add(user)
+session.commit()
 ```
 
 ###### **Lister tous les utilisateurs (admin) :**
 
-```sql
-SELECT id, username, is_admin, is_blocked FROM users;
+```python
+users = session.exec(select(User)).all()
 ```
 
 ##### **2. Produits (products)**
 
 ###### **Ajouter un produit (admin) :**
 
-```sql
-INSERT INTO products (name, price, stock, is_available) VALUES (?, ?, ?, ?);
+```python
+product = Product(name=name, price=price, stock=stock, is_available=is_available)
+session.add(product)
+session.commit()
 ```
 
 ###### **Afficher les produits disponibles (visiteurs / utilisateurs) :**
 
-```sql
-SELECT id, name, price, stock FROM products WHERE is_available = 1 AND stock > 0;
+```python
+products = session.exec(
+    select(Product).where(Product.is_available == True, Product.stock > 0)
+).all()
 ```
 
 ###### **Lister tous les produits (admin) :**
 
-```sql
-SELECT * FROM products;
+```python
+products = session.exec(select(Product)).all()
 ```
 
 ###### **Modifier un produit ou son stock (admin) :**
 
-```sql
-UPDATE products SET name = ?, price = ?, stock = ?, is_available = ? WHERE id = ?;
+```python
+product = session.get(Product, product_id)
+product.name = name
+product.price = price
+product.stock = stock
+product.is_available = is_available
+session.add(product)
+session.commit()
 ```
 
 ###### **Décrémenter le stock lors d'une commande :**
 
-```sql
-UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?;
+```python
+product = session.get(Product, product_id)
+if product and product.stock >= quantity:
+    product.stock -= quantity
+    session.add(product)
+    session.commit()
 ```
 
 ###### **Supprimer un produit (admin) :**
 
-```sql
-DELETE FROM products WHERE id = ?;
+```python
+product = session.get(Product, product_id)
+session.delete(product)
+session.commit()
 ```
 
 ##### **3. Menus (menus et menu_products)**
 
 ###### **Créer un menu (admin) :**
 
-```sql
-INSERT INTO menus (name, price, available_from, available_to) VALUES (?, ?, ?, ?);
+```python
+menu = Menu(name=name, price=price, available_from=available_from, available_to=available_to)
+session.add(menu)
+session.commit()
 ```
 
 ###### **Associer un produit à un menu (admin) :**
 
-```sql
-INSERT INTO menu_products (menu_id, product_id, quantity) VALUES (?, ?, ?);
+```python
+menu_product = MenuProduct(menu_id=menu_id, product_id=product_id, quantity=quantity)
+session.add(menu_product)
+session.commit()
 ```
 
 ###### **Afficher les menus valides à une date donnée :**
 
-```sql
-SELECT * FROM menus WHERE (available_from IS NULL OR available_from <= ?) AND (available_to IS NULL OR available_to >= ?);
+```python
+menus = session.exec(
+    select(Menu).where(
+        (Menu.available_from == None) | (Menu.available_from <= target_date),
+        (Menu.available_to == None) | (Menu.available_to >= target_date)
+    )
+).all()
 ```
 
 ###### **Récupérer la composition d'un menu :**
 
-```sql
-SELECT p.id, p.name, p.stock, p.is_available, mp.quantity FROM products p JOIN menu_products mp ON p.id = mp.product_id WHERE mp.menu_id = ?;
+```python
+results = session.exec(
+    select(Product, MenuProduct.quantity)
+    .join(MenuProduct, Product.id == MenuProduct.product_id)
+    .where(MenuProduct.menu_id == menu_id)
+).all()
 ```
 
 ###### **Supprimer un menu (admin) :**
 
-```sql
-DELETE FROM menus WHERE id = ?;
+```python
+menu = session.get(Menu, menu_id)
+session.delete(menu)
+session.commit()
 ```
 
 ##### **4. Jours de fermeture (closing_days)**
 
 ###### **Ajouter un jour de fermeture (admin) :**
 
-```sql
-INSERT INTO closing_days (date) VALUES (?);
+```python
+closing_day = ClosingDay(date=date)
+session.add(closing_day)
+session.commit()
 ```
 
 ###### **Vérifier si une date de retrait est fermée :**
 
-```sql
-SELECT 1 FROM closing_days WHERE date = ?;
+```python
+is_closed = session.exec(
+    select(ClosingDay).where(ClosingDay.date == pickup_date)
+).first() is not None
 ```
 
 ###### **Lister tous les jours de fermeture :**
 
-```sql
-SELECT * FROM closing_days ORDER BY date ASC;
+```python
+closing_days = session.exec(
+    select(ClosingDay).order_by(ClosingDay.date.asc())
+).all()
 ```
 
 ###### **Supprimer un jour de fermeture (admin) :**
 
-```sql
-DELETE FROM closing_days WHERE id = ?;
+```python
+closing_day = session.get(ClosingDay, closing_day_id)
+session.delete(closing_day)
+session.commit()
 ```
 
 ##### **5. Commandes (orders et order_items)**
 
 ###### **Créer l'en-tête de commande :**
 
-```sql
-INSERT INTO orders (user_id, pickup_date) VALUES (?, ?);
+```python
+order = Order(user_id=user_id, pickup_date=pickup_date)
+session.add(order)
+session.commit()
 ```
 
 ###### **Ajouter un produit unitaire à la commande :**
 
-```sql
-INSERT INTO order_items (order_id, product_id, quantity) VALUES (?, ?, ?);
+```python
+item = OrderItem(order_id=order.id, product_id=product_id, quantity=quantity)
+session.add(item)
+session.commit()
 ```
 
 ###### **Ajouter un menu à la commande :**
 
-```sql
-INSERT INTO order_items (order_id, menu_id, quantity) VALUES (?, ?, ?);
+```python
+item = OrderItem(order_id=order.id, menu_id=menu_id, quantity=quantity)
+session.add(item)
+session.commit()
 ```
 
 ###### **Voir les commandes d'un utilisateur :**
 
-```sql
-SELECT * FROM orders WHERE user_id = ? ORDER BY pickup_date DESC;
+```python
+orders = session.exec(
+    select(Order)
+    .where(Order.user_id == user_id)
+    .order_by(Order.pickup_date.desc())
+).all()
 ```
 
 ###### **Voir toutes les commandes avec le nom du client (admin) :**
 
-```sql
-SELECT o.id, u.username, o.pickup_date, o.status FROM orders o JOIN users u ON o.user_id = u.id ORDER BY o.pickup_date ASC;
+```python
+orders = session.exec(
+    select(Order.id, User.username, Order.pickup_date, Order.status)
+    .join(User, Order.user_id == User.id)
+    .order_by(Order.pickup_date.asc())
+).all()
 ```
 
 ###### **Voir le détail des articles d'une commande :**
 
-```sql
-SELECT oi.id, oi.quantity, p.name AS product_name, m.name AS menu_name FROM order_items oi LEFT JOIN products p ON oi.product_id = p.id LEFT JOIN menus m ON oi.menu_id = m.id WHERE oi.order_id = ?;
+```python
+items = session.exec(
+    select(OrderItem.id, OrderItem.quantity, Product.name, Menu.name)
+    .outerjoin(Product, OrderItem.product_id == Product.id)
+    .outerjoin(Menu, OrderItem.menu_id == Menu.id)
+    .where(OrderItem.order_id == order.id)
+).all()
 ```
 
 ###### **Changer le statut d'une commande (admin) :**
 
-```sql
-UPDATE orders SET status = ? WHERE id = ?;
+```python
+order = session.get(Order, order_id)
+order.status = new_status
+session.add(order)
+session.commit()
 ```
