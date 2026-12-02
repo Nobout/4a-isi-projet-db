@@ -8,27 +8,10 @@ session.add(user)
 session.commit()
 ```
 
-###### **Créer un compte administrateur (CLI uniquement) :**
-
-```python
-admin = User(username=username, password=hashed_password, is_admin=True)
-session.add(admin)
-session.commit()
-```
-
 ###### **Récupérer un utilisateur à la connexion :**
 
 ```python
 user = session.exec(select(User).where(User.username == username)).first()
-```
-
-###### **Changer son mot de passe :**
-
-```python
-user = session.get(User, user_id)
-user.password = new_hashed_password
-session.add(user)
-session.commit()
 ```
 
 ###### **Bloquer ou débloquer un utilisateur (admin) :**
@@ -56,18 +39,12 @@ session.add(product)
 session.commit()
 ```
 
-###### **Afficher les produits disponibles (visiteurs / utilisateurs) :**
+###### **Afficher les produits disponibles :**
 
 ```python
 products = session.exec(
     select(Product).where(Product.is_available == True, Product.stock > 0)
 ).all()
-```
-
-###### **Lister tous les produits (admin) :**
-
-```python
-products = session.exec(select(Product)).all()
 ```
 
 ###### **Modifier un produit ou son stock (admin) :**
@@ -129,16 +106,6 @@ menus = session.exec(
 ).all()
 ```
 
-###### **Récupérer la composition d'un menu :**
-
-```python
-results = session.exec(
-    select(Product, MenuProduct.quantity)
-    .join(MenuProduct, Product.id == MenuProduct.product_id)
-    .where(MenuProduct.menu_id == menu_id)
-).all()
-```
-
 ###### **Supprimer un menu (admin) :**
 
 ```python
@@ -171,14 +138,6 @@ is_closed = session.exec(
 closing_days = session.exec(
     select(ClosingDay).order_by(ClosingDay.date.asc())
 ).all()
-```
-
-###### **Supprimer un jour de fermeture (admin) :**
-
-```python
-closing_day = session.get(ClosingDay, closing_day_id)
-session.delete(closing_day)
-session.commit()
 ```
 
 ##### **5. Commandes (orders et order_items)**
@@ -214,27 +173,6 @@ orders = session.exec(
     select(Order)
     .where(Order.user_id == user_id)
     .order_by(Order.pickup_date.desc())
-).all()
-```
-
-###### **Voir toutes les commandes avec le nom du client (admin) :**
-
-```python
-orders = session.exec(
-    select(Order.id, User.username, Order.pickup_date, Order.status)
-    .join(User, Order.user_id == User.id)
-    .order_by(Order.pickup_date.asc())
-).all()
-```
-
-###### **Voir le détail des articles d'une commande :**
-
-```python
-items = session.exec(
-    select(OrderItem.id, OrderItem.quantity, Product.name, Menu.name)
-    .outerjoin(Product, OrderItem.product_id == Product.id)
-    .outerjoin(Menu, OrderItem.menu_id == Menu.id)
-    .where(OrderItem.order_id == order.id)
 ).all()
 ```
 
